@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Cellio Business",
+    "slug": "cellio-business",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F8FAFD",
+    "primaryColor": "#1458DD",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "in.cellio.business" },
+    "android": { "package": "in.cellio.business" },
+    "extra": {
+      "apiBaseUrl": "http://localhost:4000/api/v1"
+    }
+  }
+}
