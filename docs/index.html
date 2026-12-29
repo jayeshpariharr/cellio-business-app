@@ -2,218 +2,230 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#15243B" />
-  <title>Cellio Business — Mobile App (Interactive Prototype)</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Cellio Business" />
+  <title>Cellio Business — Seller &amp; Marketplace App</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/Cellio_Symbol_Transparent.png" />
+  <link rel="apple-touch-icon" href="./assets/Cellio_Symbol_Transparent.png" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { margin: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: #EFF5FF; color: #172033; }
-    .no-sb::-webkit-scrollbar { display: none; }
-    .no-sb { scrollbar-width: none; }
+    body { margin: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: #EEF2F7; color: #172033; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .tabular { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center sm:p-5 gap-3">
-  <div class="hidden sm:flex items-center gap-3 text-xs text-[#475569]">
-    <span class="px-2.5 py-1 rounded-full bg-[#FFF3D1] border border-[#F3DCA0] font-bold text-[#172033]">Cellio Business Mobile App • Interactive UI Preview</span>
-    <a href="https://github.com/jayeshpariharr/cellio-business-app" class="font-bold text-[#1458DD] hover:underline">Expo / RN Source ↗</a>
-    <a href="https://jayeshpariharr.github.io/cellio-business/" class="font-bold text-[#103FA3] hover:underline">Full Business Web OS ↗</a>
-  </div>
+<body class="min-h-screen flex justify-center">
+  <div class="w-full max-w-[460px] min-h-screen bg-[#F8FAFD] flex flex-col relative shadow-xl border-x border-[#E2E8F0]">
 
-  <!-- MOBILE APP FRAME -->
-  <div class="w-full sm:w-[392px] h-screen sm:h-[810px] sm:rounded-[42px] sm:border-[10px] border-[#15243B] bg-[#F8FAFD] sm:shadow-2xl overflow-hidden flex flex-col relative">
-    <header class="bg-[#15243B] px-4 py-3.5 text-white flex items-center justify-between gap-2 shrink-0">
-      <div>
-        <div class="text-xl font-extrabold leading-none">cellio<span class="text-[#FFB800]">.</span> <span class="text-[10px] tracking-widest text-[#FFB800] uppercase">Business</span></div>
-        <div class="text-[10px] text-slate-300 mt-0.5">Gunjan Mobile &amp; Repair Hub (Demo)</div>
+    <!-- TOP BAR WITH PROMINENT MARKETPLACE | MY BUSINESS SWITCHER -->
+    <header class="sticky top-0 z-30 bg-[#15243B] text-white">
+      <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="bg-white rounded-lg px-2 py-1 shrink-0">
+          <img src="./assets/Cellio_Business_Logo_Transparent.png" alt="cellio business" class="h-5.5 h-6 w-auto object-contain" />
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="roleToggle" type="button" class="px-2.5 py-1 rounded-full bg-[#FFB800] text-[#172033] text-[10px] font-extrabold cursor-pointer">Owner</button>
+          <button id="wsCartBtn" type="button" class="relative w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-xs cursor-pointer">🛒<span id="wsCartBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#C93636] text-[9px] font-extrabold flex items-center justify-center">0</span></button>
+        </div>
       </div>
-      <select id="modeSel" aria-label="Business mode" class="h-8 px-2 rounded-lg bg-white/10 border border-white/20 text-[10px] font-bold text-white cursor-pointer">
-        <option value="both" class="text-[#172033]">Retail + Repair</option>
-        <option value="retail" class="text-[#172033]">Retail Shop</option>
-        <option value="repair" class="text-[#172033]">Repair Tech</option>
-      </select>
+      <!-- Primary Switcher -->
+      <div class="px-3.5 pb-2.5">
+        <div class="grid grid-cols-2 bg-white/10 p-1 rounded-xl text-xs font-extrabold">
+          <button id="wsMarketBtn" type="button" class="py-1.5 rounded-lg cursor-pointer transition">🛍️ Marketplace</button>
+          <button id="wsBizBtn" type="button" class="py-1.5 rounded-lg cursor-pointer transition">🏢 My Business</button>
+        </div>
+      </div>
     </header>
 
-    <main id="appBody" class="flex-1 overflow-y-auto no-sb p-3.5 space-y-3.5 pb-6"></main>
-    <nav id="bottomNav" class="bg-white border-t border-[#E2E8F0] grid grid-cols-5 h-16 shrink-0 text-[10px] font-bold"></nav>
+    <main id="body" class="flex-1 pb-22"></main>
 
-    <!-- Toast -->
-    <div id="toast" class="hidden absolute bottom-20 left-1/2 -translate-x-1/2 z-50 w-[88%] bg-[#1458DD] text-white text-[11px] font-bold px-3.5 py-2.5 rounded-xl text-center shadow-xl"></div>
+    <!-- FIXED 5-TAB BOTTOM NAV -->
+    <nav id="bottomNav" class="fixed bottom-0 w-full max-w-[460px] z-30 bg-white border-t border-[#E2E8F0] grid grid-cols-5 py-1.5 text-[10px] font-bold shadow-[0_-4px_16px_rgba(15,23,42,0.06)]"></nav>
+
+    <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 max-w-[400px] w-[90%] bg-[#15243B] text-white text-xs font-bold px-4 py-2.5 rounded-xl text-center shadow-2xl"></div>
   </div>
 
   <script>
     const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    const inr = n => '₹' + Number(n).toLocaleString('en-IN');
+    const inr = n => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 
-    let state = {
-      tab: 'today', mode: 'both',
-      salesToday: 48900,
-      holds: [{ code: 'VM-1042', item: 'iPhone 16 (128GB)', price: 71900, status: 'pending' }],
-      stock: [
-        { id: 's1', name: 'Apple iPhone 16', spec: '128GB • IMEI ...3801', cost: 66000, price: 71900, qty: 2, live: true, img: 'https://fdn2.gsmarena.com/vv/bigpic/apple-iphone-16.jpg' },
-        { id: 's2', name: 'Samsung Galaxy S25', spec: '256GB • IMEI ...3901', cost: 71500, price: 78990, qty: 2, live: true, img: 'https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-s25-sm-s931.jpg' },
-        { id: 's3', name: 'iPhone 13 (RePick)', spec: '128GB • Battery 84%', cost: 23000, price: 27500, qty: 1, live: true, img: 'https://fdn2.gsmarena.com/vv/bigpic/apple-iphone-13.jpg' },
-      ],
-      c2b: [
-        { id: 'VM-S101', model: 'Motorola G86 Power', cond: 'Pristine • Bill + Box', est: 11200, myBid: null },
-        { id: 'VM-S104', model: 'Apple iPhone 14 (128GB)', cond: 'Excellent • Bat 87%', est: 28000, myBid: null },
-      ],
-      wsQty: 6,
-      pos: [],
-      repairs: [
-        { id: 'RPR-208', device: 'iPhone 13 Display', stage: 'Under Repair', parts: 1, amt: 5400, invoiced: false },
-        { id: 'RPR-209', device: 'Galaxy S22 Battery', stage: 'Diagnosis', parts: 0, amt: 1900, invoiced: false },
-      ],
-      spareDisplays: 4,
-    };
+    let ws = 'marketplace'; // marketplace | business
+    let tab = 'market'; // market | home | orders | stock | more
+    let mCat = 'all';
+    let mQuery = '';
+    let role = 'Owner';
+    let b2bCart = [];
+
+    const STEPS = [['accepted','Accept'],['stock','Confirm Stock'],['prep','Prepare'],['gifts','Add Gifts'],['inv','Invoice'],['pack','Pack'],['hand','Handover'],['done','Complete']];
+
+    const WHOLESALE = [
+      { id:'WS-1', cat:'phones', title:'Moto G86 Power (Master Box)', supplier:'Silvassa Telecom Dist.', moq:1, avail:25, img:'https://fdn2.gsmarena.com/vv/bigpic/motorola-moto-g85.jpg', slabs:[[1,4,14200],[5,9,13900],[10,999,13600]] },
+      { id:'WS-2', cat:'phones', title:'iQOO 15 5G (Bulk Lot)', supplier:'Surat Flagship Dist.', moq:1, avail:18, img:'https://fdn2.gsmarena.com/vv/bigpic/vivo-iqoo-15.jpg', slabs:[[1,2,64900],[3,9,63800],[10,999,62500]] },
+      { id:'WS-3', cat:'parts', title:'iPhone 13 OLED Display (Comp.)', supplier:'Vapi Spares Hub', moq:2, avail:40, img:'https://fdn2.gsmarena.com/vv/bigpic/apple-iphone-13.jpg', slabs:[[2,4,3200],[5,9,2950],[10,999,2750]] },
+      { id:'WS-4', cat:'parts', title:'SP-0001 LCD A64V04M (Galaxy A6/J6)', supplier:'Gujarat Parts Direct', moq:2, avail:35, img:'https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-a6-2018.jpg', slabs:[[2,4,1150],[5,19,990],[20,999,890]] },
+      { id:'WS-5', cat:'acc', title:'9H Tempered Glass (Assorted 50pc)', supplier:'Vapi Accessories Hub', moq:10, avail:500, img:'https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-s25-sm-s931.jpg', slabs:[[10,49,42],[50,199,34],[200,9999,28]] },
+      { id:'WS-6', cat:'acc', title:'25W USB-C PD Fast Adapter', supplier:'Daman Mobile Trade', moq:5, avail:120, img:'https://fdn2.gsmarena.com/vv/bigpic/apple-iphone-16.jpg', slabs:[[5,19,490],[20,49,440],[50,999,399]] },
+    ];
+
+    let orders = [
+      { id:'ORD-48210', name:'Google Pixel 10A (128GB)', buyer:'Rohan P.', price:42999, gifts:'Cover + 9H Glass', eta:'Express ~28m', done:['accepted'] },
+      { id:'ORD-48211', name:'Moto G86 Power (128GB)', buyer:'Meera S.', price:17274, gifts:'Matte Case + Glass', eta:'Store Pickup', done:[] },
+    ];
+    let stock = [
+      { id:'INV-1', title:'Google Pixel 10A (128GB)', cat:'New', qty:4, cost:39800, price:42999 },
+      { id:'INV-2', title:'Moto G86 Power (Shared Pool)', cat:'New', qty:75, cost:13800, price:17274 },
+      { id:'INV-3', title:'iPhone 13 128GB (RePick)', cat:'RePick', qty:1, cost:24200, price:27500 },
+      { id:'INV-4', title:'iPhone 13 OLED Display', cat:'Spare Part', qty:4, cost:3200, price:4900 },
+      { id:'INV-5', title:'25W USB-C PD Adapter', cat:'Accessory', qty:28, cost:490, price:899 },
+    ];
+    let khata = [
+      { id:'KH-1', partner:'Silvassa Telecom Dist.', limit:50000, used:18500 },
+      { id:'KH-2', partner:'Vapi Accessories Hub', limit:25000, used:6200 },
+    ];
+    let fifm = [
+      { id:'FIFM-1', query:'iQOO Neo 10R 8/256GB Gaming', area:'Heena Arcade', budget:28000, status:'open' },
+    ];
 
     function toast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg; t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 2400);
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2400);
     }
 
-    function slabPrice(q) {
-      if (q >= 10) return 13600;
-      if (q >= 5) return 13900;
-      return 14200;
+    function syncTop() {
+      document.getElementById('wsMarketBtn').className = `py-1.5 rounded-lg cursor-pointer transition ${ws==='marketplace'?'bg-[#1458DD] text-white shadow-sm':'text-slate-300'}`;
+      document.getElementById('wsBizBtn').className = `py-1.5 rounded-lg cursor-pointer transition ${ws==='business'?'bg-[#FFB800] text-[#172033] shadow-sm':'text-slate-300'}`;
+      document.getElementById('roleToggle').textContent = role;
+      const b = document.getElementById('wsCartBadge');
+      b.textContent = b2bCart.length; b.classList.toggle('hidden', b2bCart.length === 0);
+    }
+
+    function renderNav() {
+      const nav = [['home','📊','Home'],['market','🛍️','Market'],['orders','📦','Orders'],['stock','📱','Stock'],['more','💳','Khata+']];
+      document.getElementById('bottomNav').innerHTML = nav.map(([k,ic,lbl]) =>
+        `<button type="button" data-ntab="${k}" class="flex flex-col items-center gap-0.5 py-0.5 cursor-pointer ${tab===k?'text-[#1458DD]':'text-[#64748B]'}"><span class="text-lg leading-none">${ic}</span><span>${esc(lbl)}</span></button>`
+      ).join('');
+      document.querySelectorAll('[data-ntab]').forEach(b => b.onclick = () => {
+        tab = b.dataset.ntab;
+        ws = tab === 'market' ? 'marketplace' : 'business';
+        render();
+      });
     }
 
     function render() {
-      const b = document.getElementById('appBody');
-      if (state.tab === 'today') {
-        const totalUnits = state.stock.reduce((s, x) => s + x.qty, 0);
-        const pendingHolds = state.holds.filter(h => h.status === 'pending').length;
-        b.innerHTML = `
-          <div class="grid grid-cols-2 gap-2.5 text-xs">
-            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5"><div class="text-[#64748B]">Today's Sales</div><div class="text-xl font-extrabold text-[#172033] tabular mt-0.5">${inr(state.salesToday)}</div></div>
-            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5"><div class="text-[#64748B]">Stock Available</div><div class="text-xl font-extrabold text-[#1458DD] tabular mt-0.5">${totalUnits} units</div></div>
-            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5"><div class="text-[#64748B]">Pending Holds</div><div class="text-xl font-extrabold text-[#B7791F] tabular mt-0.5">${pendingHolds}</div></div>
-            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5"><div class="text-[#64748B]">Active Repairs</div><div class="text-xl font-extrabold text-[#16865B] tabular mt-0.5">${state.repairs.filter(r => !r.invoiced).length}</div></div>
-          </div>
-          <div class="text-xs font-extrabold text-[#172033]">Needs Attention Today</div>
-          ${state.holds.map(h => `<div class="bg-white border-2 ${h.status === 'pending' ? 'border-[#1458DD]' : 'border-[#E2E8F0]'} rounded-2xl p-3.5 space-y-2 text-xs">
-            <div class="flex justify-between font-extrabold"><span>Hold ${h.code}</span><span class="text-[#103FA3]">${inr(h.price)}</span></div>
-            <div class="text-[#475569]">${h.item} • Customer wants to inspect at counter</div>
-            ${h.status === 'pending' ? `<div class="grid grid-cols-2 gap-2"><button data-conf="${h.code}" class="min-h-[36px] rounded-xl bg-[#16865B] text-white font-bold cursor-pointer">Confirm Stock</button><button data-rej="${h.code}" class="min-h-[36px] rounded-xl bg-[#F1F5F9] text-[#C93636] font-bold cursor-pointer">Out of Stock</button></div>` : `<div class="text-[11px] font-bold uppercase text-[#16865B]">Status: ${h.status}</div>`}
-          </div>`).join('')}
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <button data-go="stock" class="min-h-[44px] rounded-xl bg-[#1458DD] text-white font-bold cursor-pointer">+ Add Stock</button>
-            <button data-go="trade" class="min-h-[44px] rounded-xl bg-[#FFF3D1] border border-[#F3DCA0] text-[#172033] font-bold cursor-pointer">Buy Wholesale</button>
-          </div>
-        `;
-        b.querySelectorAll('[data-conf]').forEach(el => el.onclick = () => { const h = state.holds.find(x => x.code === el.dataset.conf); h.status = 'confirmed'; toast(`${h.code} confirmed!`); render(); });
-        b.querySelectorAll('[data-rej]').forEach(el => el.onclick = () => { const h = state.holds.find(x => x.code === el.dataset.rej); h.status = 'cancelled'; toast(`${h.code} cancelled`); render(); });
-        b.querySelectorAll('[data-go]').forEach(el => el.onclick = () => { state.tab = el.dataset.go; render(); });
-      } else if (state.tab === 'stock') {
-        b.innerHTML = `
-          <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3 space-y-2 text-xs">
-            <div class="font-extrabold">Quick Add Phone (with IMEI)</div>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="newM" placeholder="Model (e.g. Moto G86)" class="h-9 px-2.5 rounded-lg border border-[#CBD5E1]" />
-              <input id="newP" type="number" placeholder="Price ₹" class="h-9 px-2.5 rounded-lg border border-[#CBD5E1]" />
+      syncTop();
+      renderNav();
+      const body = document.getElementById('body');
+
+      if (tab === 'market') {
+        const q = mQuery.trim().toLowerCase();
+        const items = WHOLESALE.filter(w => (mCat==='all' || w.cat===mCat) && (!q || `${w.title} ${w.supplier}`.toLowerCase().includes(q)));
+        body.innerHTML = `
+          <div class="bg-white border-b border-[#E2E8F0] p-3 space-y-2.5">
+            <input id="mSearch" value="${esc(mQuery)}" placeholder="Search phones, spare parts, SP-0001, accessories..." class="w-full h-10 px-3.5 rounded-xl bg-[#F1F5F9] text-xs font-semibold outline-none focus:ring-2 focus:ring-[#1458DD]" />
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-bold">
+              ${[['all','All B2B'],['phones','Phones'],['parts','Spare Parts'],['acc','Accessories']].map(([k,lbl]) => `<button type="button" data-mc="${k}" class="shrink-0 px-3 py-1.5 rounded-full border cursor-pointer ${mCat===k?'bg-[#1458DD] text-white border-[#1458DD]':'bg-white border-[#E2E8F0] text-[#475569]'}">${esc(lbl)}</button>`).join('')}
             </div>
-            <button id="addStkBtn" type="button" class="w-full min-h-[38px] rounded-xl bg-[#1458DD] text-white font-bold cursor-pointer">+ Add to Inventory &amp; List</button>
           </div>
-          ${state.stock.map(s => `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-3 flex items-center gap-3 text-xs">
-            <div class="w-12 h-14 rounded-xl bg-[#F8FAFD] p-1 flex items-center justify-center shrink-0"><img referrerpolicy="no-referrer" src="${s.img}" class="max-h-full max-w-full object-contain" /></div>
-            <div class="flex-1 min-w-0">
-              <div class="font-extrabold truncate">${esc(s.name)}</div>
-              <div class="text-[10px] text-[#64748B]">${esc(s.spec)} • Qty: <strong>${s.qty}</strong></div>
-              <div class="font-extrabold text-[#103FA3] tabular">${inr(s.price)} <span class="text-[10px] font-normal text-[#64748B]">(Cost hidden publicly)</span></div>
+          <div class="p-3 space-y-3">
+            <div class="rounded-2xl bg-gradient-to-r from-[#1458DD] to-[#103FA3] text-white p-3.5 flex items-center justify-between gap-2">
+              <div><div class="text-[10px] font-extrabold text-[#FFB800]">B2B WHOLESALE MARKETPLACE</div><div class="text-sm font-extrabold">Buy Direct at Quantity Slab Prices</div></div>
+              <a href="https://jayeshpariharr.github.io/cellio-business/" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-white/15 text-[10px] font-bold shrink-0">Full Web ↗</a>
             </div>
-            <button data-tog="${s.id}" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold cursor-pointer ${s.live ? 'bg-[#ECFDF5] text-[#16865B]' : 'bg-[#F1F5F9] text-[#64748B]'}">${s.live ? 'Live' : 'Paused'}</button>
-          </div>`).join('')}
-        `;
-        document.getElementById('addStkBtn').onclick = () => {
-          const m = document.getElementById('newM').value.trim();
-          const p = Number(document.getElementById('newP').value) || 15999;
-          if (!m) { toast('Enter model name first'); return; }
-          state.stock.unshift({ id: 's-' + Date.now(), name: m, spec: 'Added just now • IMEI pending', cost: Math.round(p * 0.9), price: p, qty: 1, live: true, img: 'https://fdn2.gsmarena.com/vv/bigpic/motorola-moto-g85.jpg' });
-          toast(`Added ${m}!`); render();
-        };
-        b.querySelectorAll('[data-tog]').forEach(el => el.onclick = () => { const s = state.stock.find(x => x.id === el.dataset.tog); s.live = !s.live; toast(`${s.name}: ${s.live ? 'Live on Cellio' : 'Paused'}`); render(); });
-      } else if (state.tab === 'bids') {
-        b.innerHTML = `
-          <div class="rounded-2xl bg-[#FFF3D1] border border-[#F3DCA0] p-3 text-[11px]">
-            <strong>Blind Bidding (C2B):</strong> Customer phone numbers stay hidden until your bid is accepted.
+            <div class="space-y-2.5">
+              ${items.map(w => `
+                <article class="bg-white border border-[#E2E8F0] rounded-2xl p-3 space-y-2.5 text-xs">
+                  <div class="flex gap-3 items-center">
+                    <div class="w-18 h-18 bg-[#F8FAFC] rounded-xl p-1.5 flex items-center justify-center shrink-0"><img src="${esc(w.img)}" class="max-h-14 max-w-14 object-contain" /></div>
+                    <div class="min-w-0 flex-1">
+                      <div class="font-extrabold text-sm text-[#172033] leading-snug">${esc(w.title)}</div>
+                      <div class="text-[11px] text-[#64748B]">${esc(w.supplier)} • MOQ ${w.moq} • ${w.avail} avail</div>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    ${w.slabs.map(([a,b,p]) => `<div class="rounded-xl bg-[#EFF5FF] px-2 py-1.5 text-center"><div class="text-[9px] font-bold text-[#64748B]">${a}${b>=999?'+':`–${b}`} pcs</div><div class="font-extrabold text-[#103FA3] tabular">${inr(p)}</div></div>`).join('')}
+                  </div>
+                  <button type="button" data-addb2b="${esc(w.id)}" class="w-full h-9 rounded-xl bg-[#1458DD] text-white font-extrabold cursor-pointer">Add MOQ (${w.moq} pcs) to B2B Cart</button>
+                </article>
+              `).join('')}
+            </div>
           </div>
-          ${state.c2b.map(c => `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2 text-xs">
-            <div class="flex justify-between font-extrabold"><span>${c.model}</span><span class="text-[#1458DD]">Est. ${inr(c.est)}</span></div>
-            <div class="text-[11px] text-[#64748B]">${c.id} • ${c.cond}</div>
-            ${c.myBid ? `<div class="rounded-xl bg-[#ECFDF5] px-3 py-2 text-[11px] font-bold text-[#16865B]">✓ Your Blind Bid Submitted: ${inr(c.myBid)}</div>` : `<div class="flex gap-2"><input id="bid-${c.id}" type="number" value="${c.est + 300}" class="flex-1 h-9 px-2.5 rounded-xl border border-[#CBD5E1] font-bold tabular" /><button data-bid="${c.id}" class="px-3.5 rounded-xl bg-[#1458DD] text-white font-bold cursor-pointer">Bid</button></div>`}
-          </div>`).join('')}
         `;
-        b.querySelectorAll('[data-bid]').forEach(el => el.onclick = () => {
-          const id = el.dataset.bid;
-          const val = Number(document.getElementById('bid-' + id).value) || 0;
-          const c = state.c2b.find(x => x.id === id);
-          c.myBid = val; toast(`Blind bid ${inr(val)} sent!`); render();
+        document.getElementById('mSearch').oninput = e => { mQuery = e.target.value; render(); };
+        body.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { mCat = b.dataset.mc; render(); });
+        body.querySelectorAll('[data-addb2b]').forEach(b => b.onclick = () => {
+          const w = WHOLESALE.find(x => x.id === b.dataset.addb2b);
+          if (w) { b2bCart.push({ title: w.title, qty: w.moq, unit: w.slabs[0][2] }); toast(`Added ${w.moq}× ${w.title}`); syncTop(); }
         });
-      } else if (state.tab === 'trade') {
-        const up = slabPrice(state.wsQty);
-        b.innerHTML = `
-          <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 space-y-2.5 text-xs">
-            <div class="flex items-center justify-between"><span class="px-2 py-0.5 rounded bg-[#EFF5FF] text-[#1458DD] text-[10px] font-bold">B2B Wholesale</span><span class="text-[11px] text-[#64748B]">Silvassa Supplier</span></div>
-            <div class="text-sm font-extrabold">Motorola G86 Power (Master Box)</div>
-            <div class="grid grid-cols-3 gap-1.5 text-[10px] text-center">
-              <div class="rounded-lg p-2 ${state.wsQty <= 4 ? 'bg-[#1458DD] text-white font-bold' : 'bg-[#F8FAFD]'}">1–4<br/>₹14,200</div>
-              <div class="rounded-lg p-2 ${state.wsQty >= 5 && state.wsQty <= 9 ? 'bg-[#1458DD] text-white font-bold' : 'bg-[#F8FAFD]'}">5–9<br/>₹13,900</div>
-              <div class="rounded-lg p-2 ${state.wsQty >= 10 ? 'bg-[#1458DD] text-white font-bold' : 'bg-[#F8FAFD]'}">10+<br/>₹13,600</div>
-            </div>
-            <div class="flex items-center justify-between pt-1">
-              <div class="flex items-center gap-2"><button id="qMinus" class="w-8 h-8 rounded-lg bg-[#F1F5F9] font-extrabold cursor-pointer">−</button><span class="font-extrabold text-base tabular">${state.wsQty}</span><button id="qPlus" class="w-8 h-8 rounded-lg bg-[#F1F5F9] font-extrabold cursor-pointer">+</button></div>
-              <div class="text-right"><div class="text-[10px] text-[#64748B]">Slab Unit: ${inr(up)}</div><div class="text-base font-extrabold text-[#103FA3] tabular">${inr(up * state.wsQty)}</div></div>
-            </div>
-            <button id="placePoBtn" type="button" class="w-full min-h-[40px] rounded-xl bg-[#15243B] text-white font-extrabold cursor-pointer">Place Wholesale PO</button>
+      } else if (tab === 'home') {
+        const availKhata = khata.reduce((a,k)=>a+(k.limit-k.used),0);
+        body.innerHTML = `<div class="p-3.5 space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5"><div class="text-[#64748B] font-semibold">Buy Now Orders</div><div class="text-2xl font-extrabold text-[#1458DD] tabular">${orders.length}</div></div>
+            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5"><div class="text-[#64748B] font-semibold">Shared Pool</div><div class="text-2xl font-extrabold tabular">${stock.reduce((a,s)=>a+s.qty,0)}</div></div>
+            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5"><div class="text-[#64748B] font-semibold">Avail. Khata</div><div class="text-xl font-extrabold text-[#16865B] tabular">${role==='Owner'?inr(availKhata):'Hidden'}</div></div>
+            <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5"><div class="text-[#64748B] font-semibold">Find It For Me</div><div class="text-2xl font-extrabold text-[#FFB800] tabular">${fifm.length}</div></div>
           </div>
-          ${state.pos.map(p => `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-3 flex items-center justify-between text-xs"><div><div class="font-extrabold">${p.code} • ${p.qty} units</div><div class="text-[#64748B]">${inr(p.total)} • ${p.status}</div></div>${p.status === 'placed' ? `<button data-grn="${p.code}" class="px-2.5 py-1.5 rounded-lg bg-[#16865B] text-white font-bold cursor-pointer">Receive GRN</button>` : '<span class="text-[#16865B] font-bold">✓ In Stock</span>'}</div>`).join('')}
-        `;
-        document.getElementById('qMinus').onclick = () => { state.wsQty = Math.max(1, state.wsQty - 1); render(); };
-        document.getElementById('qPlus').onclick = () => { state.wsQty = Math.min(25, state.wsQty + 1); render(); };
-        document.getElementById('placePoBtn').onclick = () => {
-          const code = 'PO-' + Math.floor(500 + Math.random() * 499);
-          state.pos.unshift({ code, qty: state.wsQty, total: up * state.wsQty, status: 'placed' });
-          toast(`${code} placed at ${inr(up)}/unit!`); render();
-        };
-        b.querySelectorAll('[data-grn]').forEach(el => el.onclick = () => {
-          const p = state.pos.find(x => x.code === el.dataset.grn);
-          p.status = 'received';
-          state.stock.unshift({ id: 'grn-' + Date.now(), name: `Moto G86 Power (${p.code})`, spec: `GRN Lot • Qty ${p.qty}`, cost: p.total / p.qty, price: 17499, qty: p.qty, live: true, img: 'https://fdn2.gsmarena.com/vv/bigpic/motorola-moto-g85.jpg' });
-          toast(`Received ${p.qty} units into Stock!`); render();
+          <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2">
+            <div class="font-extrabold text-sm">Customer Requirements (Find It For Me)</div>
+            ${fifm.map(f => `<div class="rounded-xl bg-[#F8FAFD] border border-[#E2E8F0] p-2.5 flex justify-between items-center"><div><div class="font-bold">${esc(f.query)}</div><div class="text-[10px] text-[#64748B]">${esc(f.area)} • Max ${inr(f.budget)}</div></div><button type="button" data-qrf="${esc(f.id)}" class="px-2.5 py-1.5 rounded-lg bg-[#1458DD] text-white font-bold cursor-pointer">${f.status==='quoted'?'Quoted ✓':'Quote'}</button></div>`).join('')}
+          </div>
+          <a href="https://jayeshpariharr.github.io/cellio-business/" target="_blank" rel="noopener" class="block text-center py-3 rounded-xl bg-[#15243B] text-white font-extrabold">Open Full 25-Module Web OS ↗</a>
+        </div>`;
+        body.querySelectorAll('[data-qrf]').forEach(b => b.onclick = () => { fifm[0].status = 'quoted'; toast('Arrangement quote sent!'); render(); });
+      } else if (tab === 'orders') {
+        body.innerHTML = `<div class="p-3.5 space-y-3 text-xs"><h2 class="text-sm font-extrabold">Buy Now Fulfilment (8 Steps)</h2>` + orders.map(o => `
+          <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2">
+            <div class="flex justify-between"><span class="font-extrabold text-[#1458DD]">${esc(o.id)}</span><span class="font-bold text-[#16865B]">${o.done.length}/8 steps</span></div>
+            <div class="font-extrabold text-sm">${esc(o.name)}</div>
+            <div class="text-[#64748B]">${esc(o.buyer)} • ${esc(o.eta)} • Gift: ${esc(o.gifts)}</div>
+            <div class="text-base font-extrabold tabular">${inr(o.price)}</div>
+            <div class="grid grid-cols-2 gap-1.5">${STEPS.map(([k,lbl],i) => {
+              const ok = o.done.includes(k);
+              return `<button type="button" data-st="${esc(o.id)}:${k}" class="px-2 py-2 rounded-lg border text-[11px] font-bold text-left cursor-pointer ${ok?'bg-[#ECFDF5] border-[#A7F3D0] text-[#16865B]':'bg-[#F8FAFD] border-[#CBD5E1]'}">${ok?'✓ ': `${i+1}. `}${esc(lbl)}</button>`;
+            }).join('')}</div>
+          </div>
+        `).join('') + `</div>`;
+        body.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
+          const [oid, k] = b.dataset.st.split(':');
+          const o = orders.find(x => x.id === oid);
+          if (o && !o.done.includes(k)) { o.done.push(k); toast(`${oid}: ${k} done`); render(); }
         });
+      } else if (tab === 'stock') {
+        body.innerHTML = `<div class="p-3.5 space-y-2.5 text-xs"><h2 class="text-sm font-extrabold">Shared Inventory Pool</h2>` + stock.map(s => `
+          <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 flex justify-between items-center gap-2">
+            <div class="min-w-0"><span class="px-2 py-0.5 rounded-full bg-[#EFF5FF] text-[#1458DD] text-[9px] font-extrabold">${esc(s.cat)}</span><div class="font-extrabold text-sm mt-1 truncate">${esc(s.title)}</div><div class="text-[#64748B]">Sell ${inr(s.price)}${role==='Owner'?` • Cost ${inr(s.cost)}`:' • Cost hidden'}</div></div>
+            <div class="flex items-center gap-1.5 shrink-0"><button type="button" data-a="${esc(s.id)}:-1" class="w-8 h-8 rounded-lg bg-[#F1F5F9] font-extrabold cursor-pointer">−</button><span class="w-7 text-center font-extrabold tabular">${s.qty}</span><button type="button" data-a="${esc(s.id)}:1" class="w-8 h-8 rounded-lg bg-[#EFF5FF] text-[#1458DD] font-extrabold cursor-pointer">+</button></div>
+          </div>
+        `).join('') + `</div>`;
+        body.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const [id,d] = b.dataset.a.split(':'); const it = stock.find(x=>x.id===id); if (it) { it.qty = Math.max(0, it.qty + Number(d)); render(); } });
       } else {
-        b.innerHTML = `
-          <div class="rounded-2xl bg-[#EFF5FF] border border-[#DCE8FF] p-3 text-[11px] flex justify-between items-center">
-            <span><strong>Spare Displays in Stock:</strong></span><span class="font-extrabold text-[#103FA3] tabular">${state.spareDisplays} pcs</span>
+        body.innerHTML = `<div class="p-3.5 space-y-3 text-xs"><h2 class="text-sm font-extrabold">Digital Khata (B2B Credit Limits)</h2>` + khata.map(k => `
+          <div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2">
+            <div class="font-extrabold text-sm">${esc(k.partner)}</div>
+            <div class="text-[#64748B]">Limit ${inr(k.limit)} • Used ${inr(k.used)}</div>
+            <div class="text-lg font-extrabold text-[#16865B] tabular">Available: ${inr(k.limit - k.used)}</div>
+            ${role==='Owner' ? `<div class="flex gap-2"><button type="button" data-k="${esc(k.id)}:d" class="px-3 py-1.5 rounded-lg bg-[#1458DD] text-white font-bold cursor-pointer">+₹5k Credit</button><button type="button" data-k="${esc(k.id)}:p" class="px-3 py-1.5 rounded-lg bg-[#ECFDF5] text-[#16865B] border border-[#A7F3D0] font-bold cursor-pointer">Repay ₹3.5k</button></div>` : `<div class="text-[#C93636] font-bold">Restricted for Technician role</div>`}
           </div>
-          ${state.repairs.map(r => `<div class="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 space-y-2 text-xs">
-            <div class="flex justify-between font-extrabold"><span>${r.id} • ${r.device}</span><span class="text-[#1458DD]">${inr(r.amt)}</span></div>
-            <div class="text-[11px] text-[#64748B]">Stage: <strong>${r.stage}</strong> • Parts used: ${r.parts}</div>
-            <div class="flex gap-2">
-              <button data-part="${r.id}" ${state.spareDisplays <= 0 || r.invoiced ? 'disabled' : ''} class="flex-1 min-h-[36px] rounded-xl bg-[#F1F5F9] text-[#172033] font-bold disabled:opacity-40 cursor-pointer">+1 Part</button>
-              <button data-inv="${r.id}" ${r.invoiced ? 'disabled' : ''} class="flex-1 min-h-[36px] rounded-xl bg-[#16865B] text-white font-bold disabled:opacity-40 cursor-pointer">${r.invoiced ? '✓ Invoiced' : 'Invoice Job'}</button>
-            </div>
-          </div>`).join('')}
-        `;
-        b.querySelectorAll('[data-part]').forEach(el => el.onclick = () => {
-          const r = state.repairs.find(x => x.id === el.dataset.part);
-          if (state.spareDisplays > 0 && !r.invoiced) { state.spareDisplays -= 1; r.parts += 1; r.amt += 3200; toast('1 Display deducted from stock!'); render(); }
-        });
-        b.querySelectorAll('[data-inv]').forEach(el => el.onclick = () => {
-          const r = state.repairs.find(x => x.id === el.dataset.inv);
-          if (!r.invoiced) { r.invoiced = true; r.stage = 'Delivered'; state.salesToday += r.amt; toast(`Invoiced ${inr(r.amt)} (duplicate blocked)!`); render(); }
+        `).join('') + `<a href="https://jayeshpariharr.github.io/cellio-business/" target="_blank" rel="noopener" class="block text-center py-3 rounded-xl bg-[#15243B] text-white font-extrabold">Open Master Catalogue &amp; Full OS ↗</a></div>`;
+        body.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+          const [id, act] = b.dataset.k.split(':'); const k = khata.find(x=>x.id===id); if (!k) return;
+          if (act==='d') { if (k.used+5000>k.limit) return toast('Credit limit exceeded!'); k.used+=5000; toast('₹5,000 credit recorded'); }
+          else { k.used=Math.max(0,k.used-3500); toast('₹3,500 repayment recorded'); }
+          render();
         });
       }
-
-      document.getElementById('bottomNav').innerHTML = [
-        ['today', 'Today', '📊'], ['stock', 'Stock', '📦'], ['bids', 'Bids', '🤝'], ['trade', 'Trade', '🏭'], ['repairs', 'Repairs', '🔧']
-      ].map(([k, l, ic]) => `<button type="button" data-bt="${k}" class="flex flex-col items-center justify-center gap-0.5 cursor-pointer ${state.tab === k ? 'text-[#1458DD] font-extrabold' : 'text-[#64748B]'}"><span class="text-base leading-none">${ic}</span><span>${l}</span></button>`).join('');
-      document.querySelectorAll('[data-bt]').forEach(el => el.onclick = () => { state.tab = el.dataset.bt; render(); });
     }
 
-    document.getElementById('modeSel').onchange = e => { state.mode = e.target.value; toast(`Switched mode: ${e.target.options[e.target.selectedIndex].text}`); render(); };
+    document.getElementById('wsMarketBtn').onclick = () => { ws='marketplace'; tab='market'; render(); };
+    document.getElementById('wsBizBtn').onclick = () => { ws='business'; tab='home'; render(); };
+    document.getElementById('roleToggle').onclick = () => { role = role==='Owner'?'Technician':'Owner'; render(); };
+    document.getElementById('wsCartBtn').onclick = () => toast(b2bCart.length ? `${b2bCart.length} lot(s) in B2B cart` : 'B2B cart is empty');
     render();
   </script>
 </body>
