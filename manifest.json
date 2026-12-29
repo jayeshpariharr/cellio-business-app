@@ -1,0 +1,15 @@
+{
+  "name": "Cellio Business — Retail, Wholesale & Repair OS",
+  "short_name": "Cellio Biz",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8FAFD",
+  "theme_color": "#15243B",
+  "icons": [
+    {
+      "src": "./assets/Cellio_Symbol_Transparent.png",
+      "sizes": "297x259",
+      "type": "image/png"
+    }
+  ]
+}
